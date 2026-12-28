@@ -24,11 +24,9 @@ RUN go mod download
 # cross-compilation setup
 ARG TARGETARCH
 RUN xx-go --wrap && \
-    go-build-static.sh -gcflags=-trimpath=${GOPATH}/src -o "/usr/local/bin/livenessprobe" ./cmd/livenessprobe
+    GOFIPS140=v1.26.0 GO_LDFLAGS="-s" go-build-static.sh -gcflags=-trimpath=${GOPATH}/src -o "/usr/local/bin/livenessprobe" ./cmd/livenessprobe
 RUN xx-verify --static /usr/local/bin/livenessprobe
-RUN if [ "$(xx-info arch)" = "amd64" ]; then \
-        go-assert-boring.sh /usr/local/bin/livenessprobe; \
-    fi
+RUN go-assert-fips.sh /usr/local/bin/livenessprobe
 
 # CSI Liveness Probe Sidecar
 FROM ${BCI_IMAGE} AS livenessprobe
